@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watch Later</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", system-ui,
+        "Segoe UI", sans-serif;
+      background: #0f0f0f;
+      color: #0f0f0f;
+    }
+
+    main {
+      width: 100%;
+      max-width: 520px;
+      padding: 24px 22px 20px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f0f0f;
+    }
+
+    h1::before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-left: 16px solid #ff0000;
+      border-radius: 2px;
+    }
+
+    p.subtitle {
+      margin: 0 0 0;
+      font-size: 13px;
+      color: #606060;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    label span.secondary {
+      font-size: 11px;
+      color: #6b7280;
+      font-weight: 400;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #d3d3d3;
+      background: #ffffff;
+      padding: 9px 10px;
+      font: inherit;
+      font-size: 13px;
+      color: #0f0f0f;
+      outline: none;
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        background-color 0.15s ease;
+    }
+
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+      max-height: 220px;
+      line-height: 1.5;
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 30px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, rgba(148, 163, 184, 0.9) 50%),
+        linear-gradient(135deg, rgba(148, 163, 184, 0.9) 50%, transparent 50%);
+      background-position:
+        calc(100% - 14px) 50%,
+        calc(100% - 9px) 50%;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #1c62b9;
+      box-shadow:
+        0 0 0 1px rgba(12, 11, 11, 0.7),
+        0 0 0 1.5px rgba(28, 98, 185, 0.6);
+      background: #ffffff;
+    }
+
+    input[type="text"]:hover,
+    textarea:hover,
+    select:hover {
+      border-color: #c6c6c6;
+    }
+
+    .help {
+      font-size: 11px;
+      color: #606060;
+    }
+
+    .supabase-error {
+      margin: 0 0 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+    }
+
+    .watched-saved-toast {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #166534;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row > .field {
+      flex: 1;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 2px 0 10px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .filters-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filters-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+    }
+
+    .filter-pill {
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.96);
+      color: #e5e7eb;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition:
+        background-color 0.12s ease,
+        border-color 0.12s ease,
+        color 0.12s ease,
+        transform 0.08s ease;
+    }
+
+    .filter-pill span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.8);
+    }
+
+    .filter-pill.is-active {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.9);
+      color: #bfdbfe;
+      transform: translateY(-0.5px);
+    }
+
+    .filter-pill[data-filter-category="learn"].is-active span.dot {
+      background: #22c55e;
+    }
+
+    .filter-pill[data-filter-category="entertainment"].is-active span.dot {
+      background: #eab308;
+    }
+
+    .filter-pill[data-filter-category="research"].is-active span.dot {
+      background: #3b82f6;
+    }
+
+    .filter-pill[data-filter-watched="watched"].is-active span.dot {
+      background: #22c55e;
+    }
+
+    .filter-pill[data-filter-watched="unwatched"].is-active span.dot {
+      background: #f97316;
+    }
+
+    .list-header {
+      margin: 4px 0 6px;
+      font-size: 12px;
+      color: #606060;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .list-header span.count {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .empty-state {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #909090;
+    }
+
+    ul.saved-list {
+      list-style: none;
+      padding: 0;
+      margin: 4px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-item {
+      padding: 10px 10px 9px;
+      border-radius: 10px;
+      border: 1px solid #e5e5e5;
+      background: #f8f8f8;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .saved-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .saved-url {
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    .saved-url a {
+      color: #fed7aa;
+      text-decoration: none;
+    }
+
+    .saved-url a:hover,
+    .saved-url a:focus-visible {
+      text-decoration: underline;
+    }
+
+    .saved-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      font-size: 11px;
+      color: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid transparent;
+      background: #e5e5e5;
+      color: #0f0f0f;
+    }
+
+    .badge--learn {
+      background: #e6f4ea;
+      border-color: #34a853;
+      color: #0f5132;
+    }
+
+    .badge--entertainment {
+      background: #fff8e1;
+      border-color: #fbbf24;
+      color: #92400e;
+    }
+
+    .badge--research {
+      background: #e0f2fe;
+      border-color: #1d4ed8;
+      color: #1e3a8a;
+    }
+
+    .saved-note {
+      font-size: 12px;
+      color: #9ca3af;
+      white-space: pre-wrap;
+    }
+
+    .category-pills {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .category-pill {
+      border-radius: 16px;
+      border: 1px solid #d3d3d3;
+      background: #f2f2f2;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #0f0f0f;
+      transition:
+        background-color 0.12s ease,
+        border-color 0.12s ease,
+        color 0.12s ease;
+    }
+
+    .category-pill.is-active {
+      background: #0f0f0f;
+      border-color: #0f0f0f;
+      color: #ffffff;
+    }
+
+    .saved-item--watched .saved-url a {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    .watched-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .watched-checkbox-row input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+      accent-color: #ff0000;
+    }
+
+    button[type="submit"] {
+      margin-top: 6px;
+      align-self: flex-end;
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font: inherit;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #ffffff;
+      background: #ff0000;
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+      transition:
+        transform 0.08s ease,
+        box-shadow 0.12s ease,
+        filter 0.12s ease;
+    }
+
+    button[type="submit"]:hover {
+      transform: translateY(-0.5px);
+      filter: brightness(1.04);
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    button[type="submit"]:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    button[type="submit"]:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.95),
+        0 0 0 2px rgba(191, 219, 254, 0.9),
+        0 0 0 4px rgba(59, 130, 246, 0.85);
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      main {
+        padding: 20px 16px 18px;
+      }
+
+      .row {
+        flex-direction: column;
+      }
+
+      button[type="submit"] {
+        width: 100%;
+        align-self: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="Watch later">
+    <h1>Watch later</h1>
+    <p class="subtitle"></p>
+
+    <form aria-label="Watch later form">
+      <div class="field">
+        <label for="youtube-url">
+          YouTube URL
+        </label>
+        <input
+          id="youtube-url"
+          name="youtube-url"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          placeholder="https://www.youtube.com/watch?v=…"
+          required
+        />
+        <p class="help">
+          Any public or unlisted YouTube link works.
+        </p>
+      </div>
+
+      <div class="field">
+        <label for="note">
+          Why am I saving this?
+          <span class="secondary">(optional)</span>
+        </label>
+        <textarea
+          id="note"
+          name="note"
+          rows="4"
+          placeholder="Add a short note so future-you remembers the context."
+        ></textarea>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>
+            Category
+          </label>
+          <div class="category-pills" aria-label="Category selection">
+            <button type="button" class="category-pill is-active" data-category="learn">
+              Learn
+            </button>
+            <button type="button" class="category-pill" data-category="entertainment">
+              Entertainment
+            </button>
+            <button type="button" class="category-pill" data-category="research">
+              Research
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit">
+        Save to watch later
+      </button>
+    </form>
+
+    <div class="filters" aria-label="Filters">
+      <div class="filters-group" aria-label="Category filter">
+        <span class="filters-label">Category</span>
+        <button type="button" class="filter-pill is-active" data-filter-category="all">
+          <span class="dot"></span>
+          <span>All</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter-category="learn">
+          <span class="dot"></span>
+          <span>Learn</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter-category="entertainment">
+          <span class="dot"></span>
+          <span>Entertainment</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter-category="research">
+          <span class="dot"></span>
+          <span>Research</span>
+        </button>
+      </div>
+
+      <div class="filters-group" aria-label="Watched status filter">
+        <span class="filters-label">Status</span>
+        <button type="button" class="filter-pill is-active" data-filter-watched="all">
+          <span class="dot"></span>
+          <span>All</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter-watched="unwatched">
+          <span class="dot"></span>
+          <span>Unwatched</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter-watched="watched">
+          <span class="dot"></span>
+          <span>Watched</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="watched-saved-toast" id="watched-saved-toast" role="status" aria-live="polite" style="display: none;"></p>
+    <p class="supabase-error" id="supabase-error" role="alert" aria-live="polite" style="display: none;"></p>
+    <p class="supabase-rls-hint" id="supabase-rls-hint" style="display: none; font-size: 12px; color: #606060; margin: 0 0 12px;"></p>
+    <p class="supabase-401-hint" id="supabase-401-hint" style="display: none; font-size: 12px; color: #606060; margin: 0 0 12px;">
+      <strong>401 Unauthorized:</strong> In Supabase Dashboard go to <strong>Project Settings → API</strong> and copy the <strong>anon public</strong> key into this page’s script. Also check that the project is not <strong>paused</strong> (restore it if needed).
+    </p>
+
+    <section aria-label="Saved videos">
+      <div class="list-header">
+        <span>Saved videos</span>
+        <span class="count" id="saved-count">0</span>
+      </div>
+      <p class="empty-state" id="empty-state">
+        Nothing saved yet. Your first video will appear here.
+      </p>
+      <ul class="saved-list" id="saved-list" aria-live="polite"></ul>
+    </section>
+  </main>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  (function () {
+    // Supabase: use project URL + anon key (Project Settings → API). Do not put the
+    // direct Postgres connection string here—that is for server-side only.
+    const supabaseUrl = "https://izgtbzycqthcdutwgyvj.supabase.co";
+    const supabaseAnonKey =
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6Z3RienljcXRoY2R1dHdneXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMyMzk0MzYsImV4cCI6MjA4ODgxNTQzNn0._IROZOSCFDq7fJl5WB1_QqA07N-ujROVXOQNMrgXCtg";
+
+    const supabaseGlobal = typeof window !== "undefined" ? window.supabase : null;
+    if (!supabaseGlobal) {
+      const errEl = document.getElementById("supabase-error");
+      if (errEl) {
+        errEl.textContent = "Supabase failed to load. Check the script URL and network.";
+        errEl.style.display = "block";
+      }
+      return;
+    }
+    const supabaseClient = supabaseGlobal.createClient(supabaseUrl, supabaseAnonKey);
+
+    const form = document.querySelector("form[aria-label='Watch later form']");
+    const urlInput = document.getElementById("youtube-url");
+    const noteInput = document.getElementById("note");
+    const list = document.getElementById("saved-list");
+    const countEl = document.getElementById("saved-count");
+    const emptyState = document.getElementById("empty-state");
+    const errorEl = document.getElementById("supabase-error");
+    const watchedSavedToast = document.getElementById("watched-saved-toast");
+    let watchedSavedToastTimeout = null;
+    const categoryFilterButtons = document.querySelectorAll("[data-filter-category]");
+    const watchedFilterButtons = document.querySelectorAll("[data-filter-watched]");
+    const categoryPills = document.querySelectorAll(".category-pill");
+
+    let videos = [];
+    let currentCategoryFilter = "all";
+    let currentWatchedFilter = "all";
+    let currentCategorySelection = "learn";
+
+    if (!form || !urlInput || !noteInput || !list || !countEl || !emptyState) {
+      return;
+    }
+
+    function is401Error(err) {
+      if (!err) return false;
+      const status = err.status || err.code;
+      const msg = (err.message || String(err)).toLowerCase();
+      return status === 401 || status === "401" || msg.includes("401") || msg.includes("jwt") || msg.includes("unauthorized");
+    }
+
+    function showError(message, err) {
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.style.display = "block";
+      }
+      const rlsHint = document.getElementById("supabase-rls-hint");
+      const hint401 = document.getElementById("supabase-401-hint");
+      if (hint401) hint401.style.display = is401Error(err) ? "block" : "none";
+      if (rlsHint) {
+        const isRls = !is401Error(err) && (/row-level security|policy|permission|denied/i.test(message || "") || (err && String(err.code) === "42501"));
+        rlsHint.style.display = isRls ? "block" : "none";
+        if (isRls) {
+          rlsHint.innerHTML = 'Row-level security is blocking access. Run this in Supabase Dashboard → SQL Editor → New query, then click Run (then refresh this page): <code style="display:block;margin-top:6px;padding:8px;background:#f5f5f5;border-radius:6px;font-size:11px;white-space:pre-wrap;overflow-x:auto">GRANT SELECT, INSERT, UPDATE ON public.watch_later_items TO anon;\nCREATE POLICY "anon_select" ON public.watch_later_items FOR SELECT TO anon USING (true);\nCREATE POLICY "anon_insert" ON public.watch_later_items FOR INSERT TO anon WITH CHECK (true);\nCREATE POLICY "anon_update" ON public.watch_later_items FOR UPDATE TO anon USING (true) WITH CHECK (true);</code>';
+        }
+      }
+    }
+
+    function clearError() {
+      if (errorEl) {
+        errorEl.textContent = "";
+        errorEl.style.display = "none";
+      }
+      const rlsHint = document.getElementById("supabase-rls-hint");
+      const hint401 = document.getElementById("supabase-401-hint");
+      if (rlsHint) rlsHint.style.display = "none";
+      if (hint401) hint401.style.display = "none";
+    }
+
+    function showWatchedSavedMessage(isWatched) {
+      if (!watchedSavedToast) return;
+      if (watchedSavedToastTimeout) clearTimeout(watchedSavedToastTimeout);
+      watchedSavedToast.textContent = isWatched
+        ? "Video marked as watched and saved to the database."
+        : "Video marked as unwatched and saved to the database.";
+      watchedSavedToast.style.display = "block";
+      watchedSavedToastTimeout = setTimeout(function () {
+        watchedSavedToast.style.display = "none";
+        watchedSavedToastTimeout = null;
+      }, 3500);
+    }
+
+    function getBadgeClass(category) {
+      switch (category) {
+        case "learn":
+          return "badge badge--learn";
+        case "entertainment":
+          return "badge badge--entertainment";
+        case "research":
+          return "badge badge--research";
+        default:
+          return "badge";
+      }
+    }
+
+    function updateCount() {
+      const items = list.querySelectorAll(".saved-item").length;
+      countEl.textContent = items.toString();
+      emptyState.style.display = items === 0 ? "block" : "none";
+    }
+
+    function formatTimestamp(isoString) {
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return "";
+      const year = date.getFullYear();
+      const month = date.toLocaleString(undefined, { month: "long" });
+      const day = date.getDate();
+      const suffix =
+        day % 10 === 1 && day !== 11
+          ? "st"
+          : day % 10 === 2 && day !== 12
+          ? "nd"
+          : day % 10 === 3 && day !== 13
+          ? "rd"
+          : "th";
+      return `${month} ${day}${suffix}, ${year}`;
+    }
+
+    function createListItem(video) {
+      const li = document.createElement("li");
+      li.className = "saved-item" + (video.watched ? " saved-item--watched" : "");
+      li.dataset.id = String(video.id);
+
+      const top = document.createElement("div");
+      top.className = "saved-top";
+
+      const urlWrapper = document.createElement("div");
+      urlWrapper.className = "saved-url";
+
+      const watchedCheckbox = document.createElement("input");
+      watchedCheckbox.type = "checkbox";
+      watchedCheckbox.checked = video.watched;
+      watchedCheckbox.dataset.action = "toggle-watched";
+      watchedCheckbox.style.marginRight = "6px";
+
+      const link = document.createElement("a");
+      link.href = video.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = video.url;
+
+      urlWrapper.appendChild(watchedCheckbox);
+      urlWrapper.appendChild(link);
+
+      const meta = document.createElement("div");
+      meta.className = "saved-meta";
+
+      const badge = document.createElement("span");
+      badge.className = getBadgeClass(video.category);
+      badge.textContent = video.category;
+
+      const timestamp = document.createElement("span");
+      timestamp.textContent = formatTimestamp(video.createdAt);
+
+      meta.appendChild(badge);
+      meta.appendChild(timestamp);
+
+      top.appendChild(urlWrapper);
+      top.appendChild(meta);
+      li.appendChild(top);
+
+      if (video.note) {
+        const note = document.createElement("div");
+        note.className = "saved-note";
+        note.textContent = video.note;
+        li.appendChild(note);
+      }
+
+      return li;
+    }
+
+    function applyFilter(video) {
+      const categoryMatch =
+        currentCategoryFilter === "all" || video.category === currentCategoryFilter;
+      const watchedMatch =
+        currentWatchedFilter === "all" ||
+        (currentWatchedFilter === "watched" && video.watched) ||
+        (currentWatchedFilter === "unwatched" && !video.watched);
+      return categoryMatch && watchedMatch;
+    }
+
+    function renderFilters() {
+      categoryFilterButtons.forEach((btn) => {
+        const value = btn.getAttribute("data-filter-category");
+        if (!value) return;
+        btn.classList.toggle("is-active", value === currentCategoryFilter);
+      });
+
+      watchedFilterButtons.forEach((btn) => {
+        const value = btn.getAttribute("data-filter-watched");
+        if (!value) return;
+        btn.classList.toggle("is-active", value === currentWatchedFilter);
+      });
+    }
+
+    function renderList() {
+      list.innerHTML = "";
+
+      const sorted = [...videos].sort((a, b) => {
+        const at = new Date(a.createdAt).getTime();
+        const bt = new Date(b.createdAt).getTime();
+        return bt - at;
+      });
+
+      sorted
+        .filter(applyFilter)
+        .forEach((video) => {
+          const li = createListItem(video);
+          list.appendChild(li);
+        });
+
+      updateCount();
+    }
+
+    function syntheticId(url, createdAt) {
+      return (url || "") + "::" + (createdAt || "");
+    }
+
+    async function loadFromSupabase() {
+      const { data, error } = await supabaseClient
+        .from("watch_later_items")
+        .select("url,note,category,watched,created_at")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Failed to load items from Supabase:", error);
+        showError("Could not load list: " + (error.message || String(error)), error);
+        videos = [];
+        renderList();
+        return;
+      }
+
+      clearError();
+      videos = (data || []).map((row) => {
+        const url = row.url || "";
+        const createdAt = row.created_at || new Date().toISOString();
+        return {
+          id: syntheticId(url, createdAt),
+          url,
+          note: row.note || "",
+          category:
+            row.category === "entertainment" || row.category === "research"
+              ? row.category
+              : "learn",
+          watched: Boolean(row.watched),
+          createdAt,
+        };
+      });
+
+      renderList();
+    }
+
+    function setCategoryFilter(value) {
+      currentCategoryFilter = value;
+      renderFilters();
+      renderList();
+    }
+
+    function setWatchedFilter(value) {
+      currentWatchedFilter = value;
+      renderFilters();
+      renderList();
+    }
+
+    categoryPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const value = pill.getAttribute("data-category") || "learn";
+        currentCategorySelection = value;
+
+        categoryPills.forEach((inner) => {
+          inner.classList.toggle(
+            "is-active",
+            inner.getAttribute("data-category") === currentCategorySelection
+          );
+        });
+      });
+    });
+
+    categoryFilterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const value = btn.getAttribute("data-filter-category") || "all";
+        setCategoryFilter(value);
+      });
+    });
+
+    watchedFilterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const value = btn.getAttribute("data-filter-watched") || "all";
+        setWatchedFilter(value);
+      });
+    });
+
+    list.addEventListener("change", async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (target.dataset.action !== "toggle-watched") return;
+
+      const li = target.closest(".saved-item");
+      if (!li) return;
+      const id = li.dataset.id;
+      if (!id) return;
+
+      const idx = videos.findIndex((v) => String(v.id) === id);
+      if (idx === -1) return;
+
+      const isChecked =
+        target instanceof HTMLInputElement ? target.checked : !videos[idx].watched;
+
+      videos[idx] = {
+        ...videos[idx],
+        watched: isChecked,
+      };
+
+      renderList();
+
+      const video = videos[idx];
+      // Update by url only so we don't depend on created_at format matching
+      const { data, error } = await supabaseClient
+        .from("watch_later_items")
+        .update({ watched: isChecked })
+        .eq("url", video.url)
+        .select("watched");
+
+      if (error) {
+        console.error("Failed to update watched status:", error);
+        showError("Could not save watched status: " + (error.message || String(error)), error);
+      } else if (!data || data.length === 0) {
+        showError("Could not find the video in the database to update (no row matched the URL).");
+      } else {
+        clearError();
+        showWatchedSavedMessage(isChecked);
+      }
+    });
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const url = urlInput.value.trim();
+      const note = noteInput.value.trim();
+      const category = currentCategorySelection;
+
+      if (!url) {
+        urlInput.focus();
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from("watch_later_items")
+        .insert({
+          url,
+          note,
+          category,
+          watched: false,
+        })
+        .select("url,note,category,watched,created_at")
+        .single();
+
+      if (error) {
+        console.error("Failed to save item:", error);
+        showError("Could not save: " + (error.message || String(error)), error);
+        return;
+      }
+
+      clearError();
+      const createdAt = data.created_at || new Date().toISOString();
+      const video = {
+        id: syntheticId(data.url || url, createdAt),
+        url: data.url || url,
+        note: data.note || note,
+        category:
+          data.category === "entertainment" || data.category === "research"
+            ? data.category
+            : "learn",
+        watched: Boolean(data.watched),
+        createdAt,
+      };
+
+      videos.unshift(video);
+
+      form.reset();
+      currentCategorySelection = "learn";
+      categoryPills.forEach((pill) => {
+        pill.classList.toggle(
+          "is-active",
+          pill.getAttribute("data-category") === "learn"
+        );
+      });
+      urlInput.focus();
+      renderList();
+    });
+
+    loadFromSupabase();
+    renderFilters();
+  })();
+</script>
+</html>
